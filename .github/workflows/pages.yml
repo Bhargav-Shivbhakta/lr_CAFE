@@ -1,0 +1,31 @@
+name: Publish the mockup site
+
+# Every push to main that changes the mockup puts it live at
+# https://bhargav-shivbhakta.github.io/lr_CAFE/ (the gh-pages branch).
+on:
+  push:
+    branches: [main]
+    paths: ['mockup/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gather the site
+        run: |
+          mkdir site
+          cp mockup/index.html site/index.html
+          cp mockup/index.html site/404.html
+          cp -r mockup/brand site/brand
+          touch site/.nojekyll
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          publish_branch: gh-pages
+          force_orphan: true
