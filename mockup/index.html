@@ -1745,6 +1745,7 @@ function hideLoader(onGone = () => {}) {
 const whenLoaded = (f) => (S.loading ? (S.afterLoad ||= []).push(f) : f());
 
 function rHome() {
+  if (typeof syncLevel === 'function') syncLevel(); // the tier on Home is always worked out fresh, never an old saved name
   const t = now(), cafe = D.cafes.find((x) => x.id === S.cafe) || D.cafes[0];
   const skinNames = Object.fromEntries(Object.entries(D.skins).map(([k, v]) => [k, v.name]));
   const h = HomeEng.composeHome({ now: t, menu: D.menu, specials: demoSpecials(t), themes: D.themes, skinNames, location: cafe.id, user: S.user, bestsellers: D.trending[cafe.id] });

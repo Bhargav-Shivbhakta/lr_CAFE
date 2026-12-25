@@ -5,7 +5,7 @@ name: Publish the mockup site
 on:
   push:
     branches: [main]
-    paths: ['mockup/**', '.github/workflows/pages.yml']
+    paths: ['mockup/**', 'assets/menu/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -22,6 +22,8 @@ jobs:
           cp mockup/index.html site/index.html
           cp mockup/index.html site/404.html
           cp -r mockup/brand site/brand
+          mkdir site/menu
+          cp assets/menu/*-sq.webp site/menu/   # the dish photos the mockup shows
           touch site/.nojekyll
       - uses: peaceiris/actions-gh-pages@v4
         with:
