@@ -6,3 +6,8 @@ dist-preview
 *.tsbuildinfo
 .DS_Store
 tools/qa/out
+
+# secret keys never go to GitHub
+.env
+.env.*
+!*.env.example

@@ -34,13 +34,20 @@ function OPTS(it) {
   return G;
 }
 // goes well with: real dishes from the menu, at their menu price, added as their own line
-function PAIR(it) {
-  const c = it.c, n = it.n.toLowerCase();
-  if (['burgers', 'traditional-sandwiches', 'signature-sandwiches', 'paninis', 'wraps'].includes(c) && !/fries/.test(n)) return ['fries', 'truffle-fries', 'chips'];
-  if (['burritos', 'bagels', 'croissants', 'omelettes', 'benedicts', 'skillets', 'light-breakfast', 'sweets-crepes'].includes(c)) return ['side-bacon', 'side-hashbrown', 'side-avocado'];
-  if (c === 'soups-salads') return /soup/.test(n) ? ['side-avocado', 'blueberry-scone'] : ['cup-soup', 'side-avocado'];
-  if (['pizza', 'pastas', 'light-bites'].includes(c)) return ['truffle-fries', 'choc-chip-cookie'];
-  if (DRK.has(c)) return ['choc-chip-cookie', 'blueberry-scone', 'plain-croissant'];
-  if (c === 'pastries') return ['cafe-latte', 'house-coffee'];
-  return [];
+// what to offer next to a dish, in groups: food gets sides that fit it (never what's already in it) and a drink;
+// drinks get something to eat; pastries get a coffee. Paid add-ons, so every order has a reason to grow.
+const COLD = ['iced-tea', 'lemonade', 'arnold-palmer', 'italian-soda', 'hibiscus'];
+const MORNING = ['oj', 'iced-coffee', 'house-coffee', 'lemonade'];
+function PAIRG(it) {
+  const c = it.c, n = (it.n + ' ' + (it.d || '')).toLowerCase(), has = (x) => n.includes(x), out = [];
+  const sides = (ids) => ids.filter((x) => !has(x.replace('side-', '').replace(/-/g, ' ').replace('hashbrown', 'hash brown')) && !(x.endsWith('fries') && has('fries')) && !(x === 'chips' && has('chips')));
+  if (['burgers', 'traditional-sandwiches', 'signature-sandwiches', 'paninis', 'wraps'].includes(c)) { out.push(['Make it a meal', sides(['fries', 'truffle-fries', 'chips', 'cup-soup', 'side-avocado'])]); out.push(['Add a drink', COLD]); }
+  else if (['burritos', 'bagels', 'croissants', 'omelettes', 'benedicts', 'skillets', 'light-breakfast', 'sweets-crepes'].includes(c)) { out.push(['Make it a meal', sides(['side-bacon', 'side-hashbrown', 'side-avocado', 'fruit-bowl'])]); out.push(['Add a drink', MORNING]); }
+  else if (c === 'soups-salads') { out.push(['Make it a meal', sides(/soup/.test(n) ? ['side-avocado', 'blueberry-scone'] : ['cup-soup', 'side-avocado'])]); out.push(['Add a drink', COLD]); }
+  else if (['pizza', 'pastas', 'light-bites'].includes(c)) { out.push(['Make it a meal', sides(['truffle-fries', 'house-salad', 'choc-chip-cookie'])]); out.push(['Add a drink', ['italian-soda', 'lemonade', 'iced-tea', 'arnold-palmer']]); }
+  else if (c === 'breakfast-sides') out.push(['Add a drink', MORNING]);
+  else if (DRK.has(c)) out.push(['Something to eat with it', ['choc-chip-cookie', 'blueberry-scone', 'plain-croissant', 'brownie']]);
+  else if (c === 'pastries') out.push(['Add a coffee', ['cafe-latte', 'house-coffee', 'cold-brew']]);
+  return out.map(([t, ids]) => [t, ids.filter((x) => x !== it.id && BYID[x]).slice(0, 4)]).filter(([, ids]) => ids.length);
 }
+function PAIR(it) { return PAIRG(it).flatMap(([, ids]) => ids); }

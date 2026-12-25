@@ -10,16 +10,16 @@ ok(q.subtotal === 27 && q.tax === 2.09 && q.total === 29.09 && q.tip === 0, `pla
 ok(q.earn === 27, 'earns a point per dollar of food');
 q = Checkout.quote({ lines: L, cfg, tip: { pct: 0.18 } });
 ok(q.tip === 4.86 && q.total === 33.95, `18% tip on $27 = 4.86 (got ${q.tip}, total ${q.total})`);
-q = Checkout.quote({ lines: L, cfg, reward: 'r100', points: 120, tip: { pct: 0.2 } });
-ok(q.discount === 5 && q.food === 22 && q.tax === 1.71 && q.tip === 5.4, 'reward comes off before tax; tip stays on the full subtotal');
-ok(q.earn === 22, 'points earned on what you paid for food');
-ok(Checkout.quote({ lines: L, cfg, reward: 'r100', points: 40 }).notes[0].text.includes('60 more points'), 'not enough points says how many more');
+q = Checkout.quote({ lines: L, cfg, reward: 'r50', points: 120, tip: { pct: 0.2 } });
+ok(q.discount === 2 && q.food === 25 && q.tax === 1.94 && q.tip === 5.4, 'reward comes off before tax; tip stays on the full subtotal');
+ok(q.earn === 25, 'points earned on what you paid for food');
+ok(Checkout.quote({ lines: L, cfg, reward: 'r50', points: 40 }).notes[0].text.includes('10 more points'), 'not enough points says how many more');
 ok(Checkout.quote({ lines: L, cfg, promo: 'study10' }).discount === 2.7, 'promo codes ignore case; 10% of 27');
 ok(Checkout.quote({ lines: L, cfg, promo: 'WELCOME3' }).notes[0].text.includes('first order'), 'first-order code checks it is your first');
 ok(Checkout.quote({ lines: [{ id: 'x', name: 'x', unit: 4, qty: 1 }], cfg, promo: 'WELCOME3', firstOrder: true }).notes[0].text.includes('$6.00 more'), 'minimum spend says how much more');
 ok(Checkout.quote({ lines: L, cfg, promo: 'NOPE' }).notes[0].text === 'That code isn’t valid', 'bad code');
-q = Checkout.quote({ lines: [{ id: 'c', name: 'c', unit: 4, qty: 1 }], cfg, reward: 'r100', points: 500 });
-ok(q.discount === 4 && q.total === 0 && q.tax === 0, 'a reward never makes the total go below zero');
+q = Checkout.quote({ lines: [{ id: 'c', name: 'c', unit: 1.5, qty: 1 }], cfg, reward: 'r50', points: 500 });
+ok(q.discount === 1.5 && q.total === 0 && q.tax === 0, 'a reward never makes the total go below zero');
 ok(Checkout.quote({ lines: L, cfg, ful: 'delivery' }).fee === cfg.deliveryFee, 'delivery adds the delivery fee');
 ok(Checkout.quote({ lines: L, cfg, tip: { amount: -5 } }).tip === 0, 'no negative tips');
 

@@ -44,6 +44,11 @@ jobs:
         run: npm run qa:ui
         env:
           CHROME: /usr/bin/google-chrome
+      - name: Features (everything we decided is in the mockup)
+        if: always()
+        run: npm run qa:features
+        env:
+          CHROME: /usr/bin/google-chrome
       - name: Words (spelling and grammar)
         if: always()
         run: npm run qa:copy

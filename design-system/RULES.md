@@ -185,7 +185,7 @@ Short, warm, plain. No exclamation marks in a row, no all-caps sentences, no emo
 
 ## 15. Arriving in the app
 
-- **Guests can order.** Nobody is forced to sign up. A phone number is asked for only when it is needed: to earn points, save favorites or get order texts.
+- **Sign in after choosing a café and how to order** (decided Nov 25, 2026): phone number and a 6-digit text code. First-timers give their name (email optional, confirmed by code; birthday optional); returning members see “Welcome back, Name”. Delivery always needs sign-in. ⚠ App Store note: Apple may ask that people can look at the menu without signing in; if review flags it, let guests browse and ask for sign-in at checkout (see handoff/09-LAWS-AND-POLICIES.md).
 - Launch screen: plain cream in Home's exact colours, no text, so Home appears instantly.
 - First open of each day, about 4 seconds (the word is complete by 1.9 s; the greeting stays long enough to read), tap to skip, never again that day. Built only from the café's own logo, split into three layers (`brand/layer-*.png`):
   1. a warm pool of lamplight glows up behind a white card;
@@ -339,3 +339,24 @@ Short, warm, plain. No exclamation marks in a row, no all-caps sentences, no emo
 - **After ordering:** a short full-screen "You're all set" → "Follow your order" opens the live order page (Received → Making it → Ready, the name we'll call, what you ordered, points earned, "Make it my usual"). A small order pill stays above the tabs until it's picked up.
 - Demo only: no real order or charge; payment methods are placeholders.
 
+
+
+## 31. Rewards (House Key Rewards)
+
+- Rewards run through Toast: our rewards service gets every order from Toast's loyalty integration and keeps the points; the app shows them. Toast Loyalty's own balances can't be read by a custom app.
+- At most four reward tiers (Toast's limit). Each is a cash amount off or a free item with a price cap. A reward uses all its points, even if the item costs less, and the screen says so.
+- Facts live in data/cafe.json (`checkout.rewards`, `checkout.bonuses`); engine/rewards-engine.js decides; rewards-ui.js only draws. Tests: `npm run test:rewards`.
+- Upsell: checkout shows "N points from X. Add $Y more" when one small add unlocks the next reward; double points after 8 pm.
+- DoorDash, Uber Eats and Grubhub orders don't earn points; say so on the Rewards tab.
+- Point values, tiers and bonuses are placeholders until the café sets its program.
+- Tiers (like Starbucks Green / Gold / Reserve): Copper Key (join), Brass Key (250 points a year), Gold Key (750). Never say “level” to customers; say “tier”. The tier card comes first on the Rewards tab. Tiers count points earned in 12 months, not the balance, so using rewards never moves anyone down. Higher tiers earn faster (1.2×, 1.5×), stacked with double points. Toast Loyalty has no tiers; our rewards service keeps them.
+
+## 32. Account
+
+- Order: you (name, phone, tier, points) → Orders (one compact group: order in progress, Order history, order your last one again) → your info → saved addresses → payment → your café → notifications → the app → help → terms, privacy, sign out, delete account.
+- "Again" goes through the bag engine (toBag 'again' with the past order's choices), never around it. Sold-out items open their dish page.
+- Phone changes need a text code; birthdays are set once (birthday drink); email is optional and confirmed by code.
+- Card numbers never live in the app: the payment partner keeps them, the app only shows "ending in 4242".
+- Delete account is in the app (Apple requires it), says exactly what is lost, and is red.
+- Order history is its own page: this year's orders, spent and points, then orders by month (one line each). Tap one for the receipt: status (picked up, served, delivered, partly refunded), when, café, how, items with choices, subtotal, reward or promo, fee, tax, tip, total, how it was paid, any refund, points earned; then Order this again, Email receipt, Get help (reason + note, within 7 days).
+- Counter orders show in history when the guest gave their phone number; DoorDash and Uber Eats orders don't.

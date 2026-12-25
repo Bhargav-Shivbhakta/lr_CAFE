@@ -27,6 +27,7 @@ flowchart TB
     search[Search<br/>engine/search-engine.js<br/>typos, diets, budget, 'we don't have X']
     bag[Bag<br/>engine/bag-engine.js<br/>THE ONE DOOR INTO THE BAG]
     co[Checkout<br/>engine/checkout-engine.js<br/>totals, tax, tip, rewards, promo, pickup times, order checks]
+    rw[Rewards<br/>engine/rewards-engine.js<br/>tiers, next reward, double points, birthday, 'add $X to unlock']
     notify[Notifications<br/>engine/notifications.ts]
     mascot[Cup<br/>design-system/mascot/engine.ts]
   end
@@ -37,7 +38,8 @@ flowchart TB
     sdish[Dish page: photo, goes great with it, customize]
     sbag[Bag]
     scheck[Checkout → order status]
-    sacct[Rewards, Account]
+    srw[Rewards: tier card, rewards, benefits]
+    sacct[Account: you, past orders, info, addresses, payment, café, notifications, help]
   end
 
   tokens --> cal --> home
@@ -51,6 +53,11 @@ flowchart TB
   avail --> sdish
   avail --> search
   home --> shome
+  cafe --> rw
+  rw --> srw
+  rw --> sacct
+  sacct -- "Order again" --> bag
+  rw --> co
   search --> sorder
 
   shome -- "every + / Order again" --> bag

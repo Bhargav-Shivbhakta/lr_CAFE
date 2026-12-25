@@ -6,7 +6,7 @@ const ENG = (() => {
   const WHERE = D.og.where, KEYS = D.og.keys, CATNAME = Object.fromEntries(MENU_CATS.map((c) => [c.id, c.name]));
   /*SEARCH*/
   /*OPTIONS*/
-  return { search, OPTS, PAIR, BYID };
+  return { search, OPTS, PAIR, PAIRG, BYID };
 })();
 const OB = ENG.BYID, OG = D.og.groups, OPOP = D.og.pop, OMEALS = D.og.meals;
 const MI = {
@@ -102,14 +102,16 @@ const keepD = (x) => Object.keys(S.o.diets).filter((k) => S.o.diets[k]).every((k
 const fCount = () => (S.o.sort !== 'pop' ? 1 : 0) + Object.keys(S.o.diets).filter((k) => S.o.diets[k]).length;
 function oGroupHead(g) {
   const subs = g.subs.length > 1 ? [['All', g.ids]].concat(g.subs) : [], n = fCount();
+  // sort and filter only make sense inside one section (Burgers, Wraps) or a kind with no sections, not across "All"
+  const canFilter = !subs.length || S.o.sub !== 'all';
   const sum = [S.o.sort !== 'pop' ? SN[S.o.sort] : ''].concat(Object.keys(S.o.diets).filter((k) => S.o.diets[k]).map((k) => DN[k])).filter(Boolean).join(' · ');
   return `<div style="display:flex;align-items:center;gap:12px;margin:0 0 10px">
       <button class="press" id="o-back" aria-label="Back to ${mealOf(oMeal()).name}" style="width:44px;height:44px;border-radius:22px;border:0;background:${C.SURF};box-shadow:${C.EL1};display:flex;align-items:center;justify-content:center;flex:none">${oi('back', 20, C.INK, 2.2)}</button>
       <div style="display:flex;flex-direction:column;flex:1;min-width:0"><span style="font-size:12px;font-weight:700;color:${C.MUT}">${mealOf(oMeal()).name}</span><h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:24px">${g.name}</h2></div>
-      <button class="press" id="o-filter" aria-label="Sort and filter${n ? ', ' + n + ' on' : ''}" style="position:relative;width:44px;height:44px;border-radius:22px;border:0;flex:none;display:flex;align-items:center;justify-content:center;${n ? `background:${C.INK}` : `background:${C.SURF};box-shadow:${C.EL1}`}">${mIcon('sliders', 20, n ? C.G : C.INK, 2)}${n ? `<span style="position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:${C.RED};color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px ${C.G}">${n}</span>` : ''}</button></div>
+      ${canFilter ? `<button class="press" id="o-filter" aria-label="Sort and filter${n ? ', ' + n + ' on' : ''}" style="position:relative;width:44px;height:44px;border-radius:22px;border:0;flex:none;display:flex;align-items:center;justify-content:center;${n ? `background:${C.INK}` : `background:${C.SURF};box-shadow:${C.EL1}`}">${mIcon('sliders', 20, n ? C.G : C.INK, 2)}${n ? `<span style="position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:${C.RED};color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px ${C.G}">${n}</span>` : ''}</button>` : '<span style="width:44px;flex:none"></span>'}</div>
     ${subs.length ? `<div role="group" aria-label="Kinds" style="display:flex;gap:6px">${subs.map(([name, ids]) => { const key = name === 'All' ? 'all' : name, on = S.o.sub === key;
       return `<button class="press" data-sub="${key}" aria-pressed="${on}" style="flex:1 1 auto;min-width:0;height:36px;padding:0 7px;border-radius:18px;border:0;font-size:12.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${SEL(on)}">${name} <span style="opacity:.6">${ids.filter(keepD).length}</span></button>`; }).join('')}</div>` : ''}
-    ${n ? `<p style="margin:10px 0 0;font-size:12.5px;color:${C.MUT}">${sum} · <button class="press" id="o-fclear" style="border:0;background:none;padding:0;font-size:12.5px;font-weight:700;color:${C.RED};text-decoration:underline">Clear</button></p>` : ''}`;
+    ${n && canFilter ? `<p style="margin:10px 0 0;font-size:12.5px;color:${C.MUT}">${sum} · <button class="press" id="o-fclear" style="border:0;background:none;padding:0;font-size:12.5px;font-weight:700;color:${C.RED};text-decoration:underline">Clear</button></p>` : ''}`;
 }
 function oGroupBody(g) {
   const sorter = (a, b) => (S.o.sort === 'low' ? MENU[a].price - MENU[b].price : S.o.sort === 'high' ? MENU[b].price - MENU[a].price : 0);
@@ -166,7 +168,7 @@ function wireOrder() {
   $$('[data-meal]', v).forEach((b) => (b.onclick = () => { S.o.meal = b.dataset.meal; S.o.grp = null; rOrder(); }));
   $$('[data-grp]', v).forEach((b) => (b.onclick = () => { S.o.grp = b.dataset.grp; S.o.sub = 'all'; S.o.sort = 'pop'; S.o.diets = {}; const sc = $('#order-scroll'); S.ojump = !sc || sc.scrollTop > 150; rOrder(); }));
   const bk = $('#o-back'); if (bk) bk.onclick = () => { S.o.grp = null; S.ojump = true; rOrder(); };
-  $$('[data-sub]', v).forEach((b) => (b.onclick = () => { S.o.sub = b.dataset.sub; rOrder(); }));
+  $$('[data-sub]', v).forEach((b) => (b.onclick = () => { S.o.sub = b.dataset.sub; if (S.o.sub === 'all') { S.o.sort = 'pop'; S.o.diets = {}; } rOrder(); })); // back to All: no hidden filters
   const fb = $('#o-filter'); if (fb) fb.onclick = () => filterSheet();
   const fc = $('#o-fclear'); if (fc) fc.onclick = () => { S.o.sort = 'pop'; S.o.diets = {}; rOrder(); };
   $$('[data-try]', v).forEach((b) => (b.onclick = () => { S.o.q = b.dataset.try; rOrder(); const i = $('#o-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }));
@@ -208,8 +210,8 @@ function priced(id, opt) {
   return { full, unit: MENU[id].price + extra, summary: bits.join(' · ') };
 }
 // every add button calls toBag; the bag engine decides (see bag-engine.js)
-function toBag(id, from) {
-  const it = OB[id], p = Bag.plan({ available: avail(id).ok, groups: ENG.OPTS(it), pairs: ENG.PAIR(it) || [], saved: from === 'usual' && S.user && S.user.usualChoices ? S.user.usualChoices : from === 'addon' ? {} : null });
+function toBag(id, from, choices) { // from: 'usual' (saved choices), 'again' (a past order's choices), 'addon'
+  const it = OB[id], p = Bag.plan({ available: avail(id).ok, groups: ENG.OPTS(it), pairs: ENG.PAIR(it) || [], saved: from === 'usual' && S.user && S.user.usualChoices ? S.user.usualChoices : from === 'again' ? choices || {} : from === 'addon' ? {} : null });
   if (p.do === 'sheet') return dishSheet(id);
   const pz = priced(id, p.choices); const line = { id, unit: pz.unit, summary: pz.summary, key: Bag.lineKey(id, pz.full) };
   bagPush(id, line); toast(`Added ${MENU[id].name}${pz.summary ? ' · ' + pz.summary : ''}`, () => { S.bag.splice(S.bag.lastIndexOf(line), 1); syncChrome(); });
@@ -247,7 +249,7 @@ function dishSheet(id) {
     const pairsTotal = pairIds.filter((x) => d.pairs[x]).reduce((a, x) => a + MENU[x].price, 0), grand = pz.unit * d.qty + pairsTotal;
     const miss = missing ? 'Choose ' + missing.name.replace('Your ', 'your ').replace('Hot or iced', 'hot or iced').replace('Milk', 'your milk') : '';
     const keep = toTop ? 0 : sc.scrollTop, tags = m.flags.filter((f) => TAGS[f]).map((f) => `<span style="font-size:11.5px;font-weight:700;color:${TAGS[f][1]};background:${TAGS[f][1]}14;border-radius:999px;padding:3px 8px">${TAGS[f][0]}</span>`).join('') + popBadge(id);
-    const head = `<div style="position:relative">${photo('100%', 'sq', m.name, tone(m.cat), 0, false)}${d.custom ? '' : `<button class="press" id="dish-x" aria-label="Close" style="position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:20px;border:0;background:rgba(255,253,248,.94);display:flex;align-items:center;justify-content:center">${oi('x', 18, C.INK, 2.2)}</button>`}</div>`;
+    const head = `<div style="position:relative">${photo('100%', 'sq', m.name, tone(m.cat), 0, false)}</div>`;
     if (!d.custom) {
       sc.innerHTML = head + `<div style="padding:16px 20px 4px;display:flex;flex-direction:column;gap:6px">
           <span style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${C.RED}">${(D.og.where[id] || [''])[0]}</span>
@@ -255,8 +257,8 @@ function dishSheet(id) {
           ${m.desc ? `<p style="margin:0;font-size:14.5px;line-height:1.5;color:${C.MUT}">${m.desc}</p>` : ''}${tags ? `<div style="display:flex;gap:6px;flex-wrap:wrap">${tags}</div>` : ''}</div>
         ${av.ok ? '' : `<div role="status" style="margin:16px 20px 0;padding:14px 16px;border-radius:18px;background:${C.TINT}"><b style="font-size:15px">${av.text}</b><div style="font-size:13.5px;color:${C.MUT};margin-top:2px">${av.why === 'soldout' ? 'The café has run out for today. It’s usually back ' + av.back + '.' : 'It’s back ' + av.back + '.'} These are close and you can order them now:</div>
           <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${similar(id).map((x) => `<button class="press" data-swap="${x}" style="display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border:0;border-radius:16px;background:${C.SURF};box-shadow:inset 0 0 0 1px ${C.LINE};text-align:left;color:inherit">${photo('52px', 52, MENU[x].name, tone(MENU[x].cat), 12, false)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;white-space:normal"><b style="font-size:14px">${MENU[x].name}</b><span style="font-size:12.5px;color:${C.MUT}">${money(MENU[x].price)}</span></span>${oi('chev', 18, C.MUT, 2.2).replace('<path d="m6 9 6 6 6-6"/>', '<path d="m9 6 6 6-6 6"/>')}</button>`).join('')}</div></div>`}
-        ${av.ok && pairIds.length ? `<div style="margin:18px 20px 0"><b style="font-size:15px">Goes great with it</b><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${pairIds.map((x) => { const on = !!d.pairs[x];
-          return `<button class="press" data-pair="${x}" aria-pressed="${on}" style="display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border:0;border-radius:16px;background:${C.SURF};box-shadow:${on ? `inset 0 0 0 2px ${C.RED}` : `inset 0 0 0 1px ${C.LINE}`};text-align:left;color:inherit">${photo('52px', 52, MENU[x].name, tone(MENU[x].cat), 12, false)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;white-space:normal"><b style="font-size:14px">${MENU[x].name}</b><span style="font-size:12.5px;color:${C.MUT}">+${money(MENU[x].price)}</span></span><span style="width:26px;height:26px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;${on ? `background:${C.RED}` : 'box-shadow:inset 0 0 0 2px #C9BBA8'};color:#fff;font-size:15px;font-weight:800">${on ? '✓' : ''}</span></button>`; }).join('')}</div></div>` : ''}
+        ${av.ok && pairIds.length ? ENG.PAIRG(it).map(([title, gids]) => `<div style="margin:18px 20px 0"><b style="font-size:15px">${title}</b><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${gids.filter((x) => MENU[x]).map((x) => { const on = !!d.pairs[x];
+          return `<button class="press" data-pair="${x}" aria-pressed="${on}" style="display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border:0;border-radius:16px;background:${C.SURF};box-shadow:${on ? `inset 0 0 0 2px ${C.RED}` : `inset 0 0 0 1px ${C.LINE}`};text-align:left;color:inherit">${photo('52px', 52, MENU[x].name, tone(MENU[x].cat), 12, false)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;white-space:normal"><b style="font-size:14px">${MENU[x].name}</b><span style="font-size:12.5px;color:${C.MUT}">+${money(MENU[x].price)}</span></span><span style="width:26px;height:26px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;${on ? `background:${C.RED}` : 'box-shadow:inset 0 0 0 2px #C9BBA8'};color:#fff;font-size:15px;font-weight:800">${on ? '✓' : ''}</span></button>`; }).join('')}</div></div>`).join('') : ''}
         ${av.ok && gs.length ? `<button class="press" id="dish-cust" style="margin:18px 20px 0;width:calc(100% - 40px);min-height:58px;border:0;border-radius:16px;background:${C.SURF};box-shadow:${missing && d.tried ? `inset 0 0 0 2px ${C.RED}` : `inset 0 0 0 1px ${C.LINE}`};display:flex;align-items:center;gap:12px;padding:10px 14px;text-align:left;color:inherit">
             <span style="width:34px;height:34px;border-radius:17px;background:${C.TINT};display:flex;align-items:center;justify-content:center;flex:none">${mIcon('sliders', 17, C.INK, 2)}</span>
             <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;white-space:normal"><b style="font-size:15px">${pz.summary ? 'Your choices' : 'Make it yours'}</b><span style="font-size:12.5px;line-height:1.35;color:${missing ? C.RED : C.MUT}">${missing ? 'Required: ' + miss.replace('Choose ', 'choose ') : pz.summary ? pz.summary + ' · Edit' : gs.map((g) => { const n = g.name.replace(/^your /i, ''); return n[0].toUpperCase() + n.slice(1); }).slice(0, 3).join(' · ')}</span></span>${oi('chev', 18, C.MUT, 2.2).replace('<path d="m6 9 6 6 6-6"/>', '<path d="m9 6 6 6-6 6"/>')}</button>` : ''}

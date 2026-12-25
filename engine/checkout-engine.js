@@ -17,7 +17,7 @@ const Checkout = (() => {
   const pad = (n) => String(n).padStart(2, '0');
   const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
-  function quote({ lines, cfg, ful = 'pickup', tip = null, reward = null, promo = '', points = 0, firstOrder = false }) {
+  function quote({ lines, cfg, ful = 'pickup', tip = null, reward = null, promo = '', points = 0, firstOrder = false, times = 1 }) {
     const notes = [];
     const subtotal = r2(lines.reduce((s, l) => s + l.unit * l.qty, 0));
     let discount = 0, rewardUsed = null, promoUsed = null;
@@ -25,7 +25,12 @@ const Checkout = (() => {
       const rw = cfg.rewards.find((r) => r.id === reward);
       if (!rw) notes.push({ field: 'reward', text: 'That reward isn’t available' });
       else if (points < rw.points) notes.push({ field: 'reward', text: `You need ${rw.points - points} more points for this` });
-      else { discount += Math.min(rw.off, subtotal); rewardUsed = rw; }
+      else if (rw.off) { discount += Math.min(rw.off, subtotal); rewardUsed = rw; }
+      else { // a free item: the priciest matching line, up to the reward's cap
+        const hit = lines.filter((l) => (rw.cats || []).includes(l.cat) || (rw.items || []).includes(l.id));
+        if (!hit.length) notes.push({ field: 'reward', text: `Add ${rw.needs || 'a matching item'} to use this` });
+        else { discount += Math.min(rw.max || Infinity, Math.max(...hit.map((l) => l.unit))); rewardUsed = rw; }
+      }
     }
     const code = (promo || '').trim().toUpperCase();
     if (code) {
@@ -41,8 +46,8 @@ const Checkout = (() => {
     const tax = r2(food * cfg.taxRate);
     const tipAmt = !tip ? 0 : tip.pct != null ? r2(subtotal * tip.pct) : r2(Math.max(0, tip.amount || 0));
     const total = r2(food + fee + tax + tipAmt);
-    const earn = Math.floor(food * cfg.pointsPerDollar);
-    return { subtotal, discount, food, fee, tax, tip: tipAmt, total, earn, reward: rewardUsed, promo: promoUsed, notes };
+    const earn = Math.floor(food * cfg.pointsPerDollar * times); // times: 2 during a double-points bonus
+    return { subtotal, discount, food, fee, tax, tip: tipAmt, total, earn, times, reward: rewardUsed, promo: promoUsed, notes };
   }
 
   // pickup times: the first is "as soon as it's ready"; then every `step` minutes until 15 min before closing

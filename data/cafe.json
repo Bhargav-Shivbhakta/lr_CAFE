@@ -208,19 +208,61 @@
     "pointsPerDollar": 1,
     "rewards": [
       {
-        "id": "r100",
-        "points": 100,
-        "off": 5.0,
-        "label": "$5 off your order"
+        "id": "r50",
+        "points": 50,
+        "off": 2.0,
+        "label": "$2 off your order",
+        "short": "$2 off",
+        "icon": "Tag"
       },
       {
-        "id": "r200",
-        "points": 200,
-        "off": 10.0,
-        "label": "$10 off your order"
+        "id": "r100",
+        "points": 100,
+        "cats": [
+          "coffee-espresso",
+          "teas"
+        ],
+        "max": 5.0,
+        "label": "Free coffee or tea",
+        "short": "Free coffee",
+        "needs": "a coffee or tea",
+        "icon": "Coffee"
+      },
+      {
+        "id": "r150",
+        "points": 150,
+        "cats": [
+          "pastries"
+        ],
+        "max": 4.25,
+        "label": "Free pastry",
+        "short": "Free pastry",
+        "needs": "a pastry",
+        "icon": "Muffin"
+      },
+      {
+        "id": "r250",
+        "points": 250,
+        "cats": [
+          "coffee-espresso",
+          "teas",
+          "fall",
+          "lattes",
+          "mochas",
+          "matcha",
+          "frappes",
+          "refreshers",
+          "smoothies",
+          "non-coffee"
+        ],
+        "max": 8.0,
+        "label": "Any drink, free",
+        "short": "Any drink",
+        "needs": "a drink",
+        "icon": "CupSoda"
       }
     ],
-    "rewardsNote": "Point values are placeholders until the café sets its rewards program.",
+    "rewardsNote": "Placeholders until the café sets its program. Toast allows up to four reward tiers; a reward uses its full points even if the item costs less.",
     "promos": {
       "WELCOME3": {
         "off": 3.0,
@@ -237,6 +279,70 @@
     "promosNote": "Demo codes only; the café will set real ones.",
     "deliveryFee": 4.99,
     "deliveryNote": "DoorDash Drive fee placeholder until the café confirms.",
-    "slotStepMinutes": 15
+    "slotStepMinutes": 15,
+    "programName": "House Key Rewards",
+    "bonuses": [
+      {
+        "id": "late",
+        "label": "Double points after 8 pm",
+        "detail": "Study late with us. Every app order placed 8 pm to close earns 2×.",
+        "times": 2,
+        "from": "20:00"
+      },
+      {
+        "id": "bday",
+        "label": "A free drink on your birthday",
+        "detail": "It’s ready on your birthday and lasts 7 days."
+      },
+      {
+        "id": "welcome",
+        "label": "25 points when you join",
+        "detail": "Halfway to your first reward.",
+        "points": 25
+      }
+    ],
+    "tiers": [
+      {
+        "id": "copper",
+        "name": "Copper Key",
+        "min": 0,
+        "times": 1,
+        "keep": "Yours from the day you join",
+        "perks": [
+          "1 point for every $1",
+          "A free drink on your birthday, good for 7 days",
+          "Double points after 8 pm",
+          "Member-only offers"
+        ]
+      },
+      {
+        "id": "brass",
+        "name": "Brass Key",
+        "min": 250,
+        "times": 1.2,
+        "keep": "Earn 250 points in 12 months",
+        "perks": [
+          "Points 20% faster: 1.2 per $1",
+          "A free extra shot, syrup or milk swap every Monday",
+          "Points never expire",
+          "Birthday drink good for 14 days"
+        ]
+      },
+      {
+        "id": "gold",
+        "name": "Gold Key",
+        "min": 750,
+        "times": 1.5,
+        "keep": "Earn 750 points in 12 months",
+        "perks": [
+          "Points 50% faster: 1.5 per $1",
+          "Free size upgrade on every drink",
+          "First taste of every new seasonal drink",
+          "Your own mug on the shelf at your café",
+          "Birthday drink and pastry, good for 30 days"
+        ]
+      }
+    ],
+    "tiersNote": "Tiers count points earned in 12 months, not points spent. Reach a tier and keep it for 12 months. Placeholders until the café decides."
   }
 }
