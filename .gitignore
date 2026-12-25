@@ -11,3 +11,6 @@ tools/qa/out
 .env
 .env.*
 !*.env.example
+
+# built web app (made by web/build.mjs)
+site/

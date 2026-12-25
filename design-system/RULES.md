@@ -360,3 +360,17 @@ Short, warm, plain. No exclamation marks in a row, no all-caps sentences, no emo
 - Delete account is in the app (Apple requires it), says exactly what is lost, and is red.
 - Order history is its own page: this year's orders, spent and points, then orders by month (one line each). Tap one for the receipt: status (picked up, served, delivered, partly refunded), when, café, how, items with choices, subtotal, reward or promo, fee, tax, tip, total, how it was paid, any refund, points earned; then Order this again, Email receipt, Get help (reason + note, within 7 days).
 - Counter orders show in history when the guest gave their phone number; DoorDash and Uber Eats orders don't.
+
+## 33. Classic and premium (decided with the owner, Dec 25, 2026)
+
+- The app serves real customers, so it looks like a premium café brand, not a game. `CLASSIC = true` in the app.
+- **Gone:** the cup character (every pose is now one plain line drawing of a cup), its holiday stories, anything falling or flying, the bean game, holiday stickers.
+- **Kept:** holiday themes (colors, garlands, the tree, hearts, flags, holiday tab icons) standing still; holiday greetings; seasonal menus like "Hot cocoa season". Decorations sit on the right and never cover words.
+- "Order placed" is a calm check mark on deep brown. The loader is the logo and a plain cup.
+- Home shows the member's House Key card in their tier's metal (copper, brass, gold): points and what's next, one tap to Rewards.
+
+## 34. The web app
+
+- `node web/build.mjs` turns the mockup into the web app in `site/`: full-screen on phones, and on laptops a full-height app beside a dark welcome panel (the three cafés, House Key tiers). No demo controls, no phone frame. Can be added to the Home Screen.
+- `site/demo/` is the pitch mockup with the phone frame and demo controls.
+- GitHub publishes both on every push (`.github/workflows/pages.yml`).
